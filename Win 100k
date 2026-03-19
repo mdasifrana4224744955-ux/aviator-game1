@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Aviator Mobile</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial;
+      text-align: center;
+      background: linear-gradient(to top, #4facfe, #00f2fe);
+      color: white;
+    }
+
+    h1 {
+      margin-top: 10px;
+    }
+
+    #balance {
+      font-size: 18px;
+      margin: 10px;
+    }
+
+    #game {
+      height: 300px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #plane {
+      position: absolute;
+      width: 80px;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      transition: all 0.1s linear;
+    }
+
+    #multiplier {
+      font-size: 40px;
+      margin: 10px;
+    }
+
+    .controls {
+      margin-top: 15px;
+    }
+
+    input {
+      padding: 10px;
+      font-size: 16px;
+      width: 100px;
+      border-radius: 10px;
+      border: none;
+      text-align: center;
+    }
+
+    button {
+      padding: 12px 20px;
+      font-size: 16px;
+      margin: 5px;
+      border: none;
+      border-radius: 10px;
+      background: #ff9800;
+      color: white;
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body>
+
+  <h1>✈️ Aviator</h1>
+  <div id="balance">Balance: 1000</div>
+
+  <div id="game">
+    <img id="plane" src="https://cdn-icons-png.flaticon.com/512/684/684908.png">
+  </div>
+
+  <div id="multiplier">1.00x</div>
+
+  <div class="controls">
+    <input type="number" id="bet" placeholder="Bet" value="50">
+    <br>
+    <button onclick="startGame()">Start</button>
+    <button onclick="cashOut()">Cash Out</button>
+  </div>
+
+  <script>
+    let balance = 1000;
+    let multiplier = 1;
+    let crashed = true;
+    let interval;
+    let y = 0;
+    let betAmount = 0;
+
+    function updateBalance() {
+      document.getElementById("balance").innerText = "Balance: " + balance;
+    }
+
+    function startGame() {
+      if (!crashed) return;
+
+      betAmount = parseInt(document.getElementById("bet").value);
+
+      if (betAmount > balance || betAmount <= 0) {
+        alert("Invalid bet!");
+        return;
+      }
+
+      balance -= betAmount;
+      updateBalance();
+
+      multiplier = 1;
+      y = 0;
+      crashed = false;
+
+      interval = setInterval(() => {
+        multiplier += 0.02;
+        y += 2;
+
+        document.getElementById("multiplier").innerText = multiplier.toFixed(2) + "x";
+        document.getElementById("plane").style.transform =
+          `translate(-50%, -${y}px)`;
+
+        if (Math.random() < 0.01) {
+          crashGame();
+        }
+      }, 100);
+    }
+
+    function crashGame() {
+      crashed = true;
+      clearInterval(interval);
+      alert("💥 Crashed at " + multiplier.toFixed(2) + "x");
+    }
+
+    function cashOut() {
+      if (crashed) {
+        alert("Too late!");
+        return;
+      }
+
+      let win = betAmount * multiplier;
+      balance += Math.floor(win);
+      updateBalance();
+
+      crashed = true;
+      clearInterval(interval);
+
+      alert("🎉 You won: " + Math.floor(win));
+    }
+
+    updateBalance();
+  </script>
+
+</body>
+</html>
